@@ -126,7 +126,8 @@
   };
 
   /* ---------------- Answer parser: accepts 3/4, 2^5, ln(1.5)/ln(1.03), sqrt(2), e, pi, inf ---------------- */
-  function evalExpr(src) {
+  function evalExpr(src, vars) {
+    vars = vars || {};
     var s = String(src).trim().toLowerCase()
       .replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/÷/g, '/')
       .replace(/π/g, 'pi').replace(/∞/g, 'inf').replace(/√/g, 'sqrt').replace(/\s+/g, '');
@@ -141,7 +142,15 @@
       }
       if (/[a-z]/.test(c)) {
         j = i; while (j < s.length && /[a-z]/.test(s[j])) j++;
-        toks.push({ t: 'id', v: s.slice(i, j) }); i = j; continue;
+        var word = s.slice(i, j), k = 0;
+        var names = ['infinity', 'sqrt', 'cbrt', 'inf', 'exp', 'abs', 'log', 'ln', 'pi', 'e'].concat(Object.keys(vars)).sort(function (a, b) { return b.length - a.length; });
+        while (k < word.length) {
+          var hit = null;
+          for (var ni = 0; ni < names.length; ni++) if (word.substr(k, names[ni].length) === names[ni]) { hit = names[ni]; break; }
+          if (!hit) return NaN;
+          toks.push({ t: 'id', v: hit }); k += hit.length;
+        }
+        i = j; continue;
       }
       if ('+-*/^()_'.indexOf(c) >= 0) { toks.push({ t: c }); i++; continue; }
       return NaN;
@@ -179,6 +188,7 @@
       if (tk.t === 'n') return tk.v;
       if (tk.t === '(') { var v = expr(); if (!eat(')')) throw 0; return v; }
       if (tk.t === 'id') {
+        if (Object.prototype.hasOwnProperty.call(vars, tk.v)) return vars[tk.v];
         if (tk.v in CONST) return CONST[tk.v];
         if (tk.v === 'log') {
           var base = null;
@@ -215,7 +225,35 @@
   MS.parseList = parseList;
 
   /* check an answer; returns {ok, invalid} */
+  /* a formula answer: compare the student's expression with the right one at sample points */
+  function fnPoints(P) {
+    if (P.pts) return P.pts;
+    var R = makeRng(12345), out = [], dom = P.dom || {}, names = P.vars || ['x'];
+    for (var k = 0; k < 7; k++) {
+      var o = {};
+      names.forEach(function (n) { var d = dom[n] || [0.3, 2.7]; o[n] = d[0] + (d[1] - d[0]) * R.f(); });
+      out.push(o);
+    }
+    return out;
+  }
+  function checkFn(P, resp) {
+    var names = P.vars || ['x'], pts = fnPoints(P), any = false, ok = true, used = 0;
+    var lower = {}; names.forEach(function (n) { lower[n.toLowerCase()] = n; });
+    for (var k = 0; k < pts.length; k++) {
+      var v = {}; for (var n in lower) v[n] = pts[k][lower[n]];
+      var want = P.ans(pts[k]); if (!isFinite(want)) continue;
+      var got = evalExpr(String(resp).replace(/,/g, '.'), v);
+      if (!isNaN(got)) any = true;
+      used++;
+      if (!(isFinite(got) && Math.abs(got - want) <= 1e-6 * Math.max(1, Math.abs(want)))) ok = false;
+    }
+    if (!any) return { invalid: true };
+    return { ok: ok && used > 0 };
+  }
+  MS.checkFn = checkFn;
+
   function checkAnswer(P, resp) {
+    if (P.type === 'fn') { if (!String(resp || '').trim()) return { invalid: true }; return checkFn(P, resp); }
     if (P.type === 'num') {
       var u = parseNum(resp); if (isNaN(u)) return { invalid: true };
       return { ok: close(u, P.ans) };
@@ -241,6 +279,7 @@
   }
   MS.checkAnswer = checkAnswer;
 
+  MS.FN_HELP = function (P) { return 'Type a formula in ' + (P.vars || ['x']).join(', ') + '. Use ^ for powers (put exponents in brackets: e^(2x)), sqrt(…), ln(…), * for multiplication if unsure. Any equivalent form counts.'; };
   function answerText(P) {
     if (P.show) return P.show;
     if (P.type === 'num') return '\\(' + (P.prompt ? P.prompt + ' ' : '') + H.fmt(P.ans) + '\\)';
@@ -357,14 +396,14 @@
     var state = { tries: 0, done: false, recorded: false };
     var inputHtml = '';
     var uid = 'p' + item.seed;
-    if (P.type === 'num' || P.type === 'set' || P.type === 'tuple') {
-      var ph = P.type === 'num' ? 'e.g. 13.72 or ln(1.5)/ln(1.03)' : P.type === 'set' ? 'e.g. -2, 3   (or "none")' : 'e.g. 4, -3';
+    if (P.type === 'num' || P.type === 'set' || P.type === 'tuple' || P.type === 'fn') {
+      var ph = P.type === 'num' ? 'e.g. 13.72 or ln(1.5)/ln(1.03)' : P.type === 'set' ? 'e.g. -2, 3   (or "none")' : P.type === 'fn' ? 'e.g. 3x^2 + 2/x' : 'e.g. 4, -3';
       inputHtml = '<label class="ans-row" for="' + uid + '-in">' + (P.prompt ? '<span class="ans-prompt">\\(' + P.prompt + '\\)</span>' : '') +
         '<input id="' + uid + '-in" class="ans-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + ph + '">' +
         (P.unit ? '<span class="ans-unit">' + P.unit + '</span>' : '') + '</label>' +
         '<div class="ans-preview" aria-live="polite"></div>' +
         '<p class="ans-help">' + (P.type === 'num' ? 'Exact or rounded to 2 decimals. You can type 3/4, 2^5, sqrt(2), e^2.5, ln(2)/ln(1.1), inf.' :
-          P.type === 'set' ? 'Separate values with commas, in any order. Type "none" if there are none.' : 'Separate the values with commas, in the order asked.') + '</p>';
+          P.type === 'set' ? 'Separate values with commas, in any order. Type "none" if there are none.' : P.type === 'fn' ? MS.FN_HELP(P) : 'Separate the values with commas, in the order asked.') + '</p>';
     } else if (P.type === 'ineq') {
       var v = P.v || 'x';
       inputHtml = '<div class="ans-row"><span class="ans-prompt">\\(' + v + '\\)</span>' +
@@ -416,6 +455,7 @@
       input.addEventListener('input', function () {
         var s = input.value.trim();
         if (!s) { prev.textContent = ''; return; }
+        if (P.type === 'fn') { var r0 = checkFn(P, s); prev.textContent = r0.invalid ? 'Cannot read this yet (use * if unsure, and brackets for exponents)' : 'Formula read ✓'; return; }
         if (P.type === 'set' || P.type === 'tuple') {
           var L = parseList(s); prev.textContent = L ? (L.length ? 'Read as: ' + L.map(function (x) { return fmtPlain(x); }).join(' ; ') : 'Read as: none') : 'Cannot read this yet';
         } else {
@@ -470,7 +510,7 @@
       }
       if (act === 'check') {
         var resp;
-        if (P.type === 'num' || P.type === 'set' || P.type === 'tuple') resp = input.value;
+        if (P.type === 'num' || P.type === 'set' || P.type === 'tuple' || P.type === 'fn') resp = input.value;
         else if (P.type === 'ineq') resp = { op: opSel.value, v: input.value };
         else resp = selected;
         var r = checkAnswer(P, resp);
@@ -510,6 +550,8 @@
 
   /* ---------------- Views ---------------- */
   var TABS = [['learn', 'Formulas'], ['examples', 'Examples'], ['practice', 'Practice']];
+
+  function modePref() { try { return localStorage.getItem('mba-maths-mode') || 'simple'; } catch (e) { return 'simple'; } }
 
   function nextLesson() {
     for (var i = 0; i < MS.order.length; i++) { if (!mastery(MS.order[i]).mastered) return MS.order[i]; }
@@ -584,10 +626,15 @@
 
     if (tab === 'learn') {
       html += '<section><h2 class="sec">Key formulas</h2><div class="fgrid">' + l.formulas.map(function (f) {
-        return '<div class="fcard"><span class="fname">' + f.n + '</span><div class="fmath">\\[' + f.t + '\\]</div>' + (f.note ? '<p class="fnote">' + f.note + '</p>' : '') + '</div>';
+        return '<div class="fcard"><span class="fname">' + f.n + '</span><div class="fmath">\\[' + f.t + '\\]</div>' + (f.note ? '<p class="fnote">' + f.note + '</p>' : '') + (f.plain ? '<p class="fplain"><strong>In words:</strong> ' + f.plain + '</p>' : '') + '</div>';
       }).join('') + '</div></section>';
       l.learn.forEach(function (s, i) {
-        html += '<section class="note"><h2 class="sec">' + s.h + '</h2>' + s.body + (s.widget ? '<div class="widget" data-widget="' + s.widget + '" id="w-' + id + '-' + i + '"></div>' : '') + '</section>';
+        var w = s.widget ? '<div class="widget" data-widget="' + s.widget + '" id="w-' + id + '-' + i + '"></div>' : '';
+        if (s.simple) {
+          html += '<section class="note dual" data-mode="' + modePref() + '"><h2 class="sec">' + s.h + '</h2>' +
+            '<div class="dual-tabs" role="tablist"><button type="button" role="tab" data-m="simple">In plain words</button><button type="button" role="tab" data-m="course">Course version</button></div>' +
+            '<div class="dual-simple">' + s.simple + '</div><div class="dual-course">' + s.body + '</div>' + w + '</section>';
+        } else html += '<section class="note"><h2 class="sec">' + s.h + '</h2>' + s.body + w + '</section>';
       });
       if (l.pitfalls && l.pitfalls.length) html += '<section class="pitfalls"><h2 class="sec">Common mistakes</h2><ul>' + l.pitfalls.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul></section>';
       html += '<div class="next-step"><a class="btn primary" href="#' + id + '-examples">Next: worked examples →</a></div>';
@@ -616,6 +663,14 @@
     setView(html);
 
     if (tab === 'learn') {
+      app.querySelectorAll('.note.dual').forEach(function (sec) {
+        sec.querySelector('.dual-tabs').addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-m]'); if (!b) return;
+          var m = b.getAttribute('data-m');
+          app.querySelectorAll('.note.dual').forEach(function (o) { o.setAttribute('data-mode', m); });
+          try { localStorage.setItem('mba-maths-mode', m); } catch (er) {}
+        });
+      });
       app.querySelectorAll('[data-widget]').forEach(function (el) { var w = MS.widgets[el.getAttribute('data-widget')]; if (w) w(el); });
     }
     if (tab === 'examples') {

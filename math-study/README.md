@@ -14,6 +14,11 @@ There is also a **formula sheet** with a self-test mode and a daily **Smart revi
 | --- | --- |
 | 1. Exponential and logarithmic functions | 1.1 Exponential functions · 1.2 Logarithmic functions · 1.3 Equations and inequalities · 1.4 Growth models |
 | 2. Functions: basic concepts and applications | 2.1 Definitions · 2.2 Types of functions · 2.3 Implicit and explicit equations · 2.4 Inverse functions · 2.5 Symmetry · 2.6 Sign charts and continuity · 2.7 Limits and asymptotes |
+| 3. Derivatives | 3.1 Introducing the derivative · 3.2 Computing derivatives · 3.3 Interpreting rate of change · 3.4 Elasticity · 3.5 Implicit differentiation |
+
+Theory sections can have two versions: `body` (the course wording) and `simple` (plain words). When `simple` is present the page shows an "In plain words / Course version" switch. Formula cards can carry a `plain` one-liner. Interactive pictures for Topic 3 live in `widgets.js`.
+
+Answers of type `fn` are formulas: `ans` is a function of an object of variable values, `vars` lists the variable names, `dom` the sample ranges, and `expr` a typed form of the right answer (used by the tests). The student's formula is compared with the right one at several sample points, so any equivalent form is accepted.
 
 ## Exercise sheets
 

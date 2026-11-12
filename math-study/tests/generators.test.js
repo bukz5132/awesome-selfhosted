@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = { window: {}, console, Math, Object, String, Number, Array, JSON, isNaN, isFinite, Date };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['app.js', 'content/topic1.js', 'content/topic2.js', 'exercises.js', 'content/exercises-topic1.js', 'content/exercises-topic2.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+for (const f of ['app.js', 'content/topic1.js', 'content/topic2.js', 'content/topic3.js', 'exercises.js', 'content/exercises-topic1.js', 'content/exercises-topic2.js', 'content/exercises-topic3.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const MS = ctx.MS;
 const H = MS.h;
 let fails = 0, total = 0;
@@ -13,6 +13,7 @@ function fail(msg) { fails++; if (fails < 40) console.log('FAIL', msg); }
 function asText(P) {
   const f = x => x === Infinity ? 'inf' : x === -Infinity ? '-inf' : String(x);
   if (P.type === 'num') return f(P.ans);
+  if (P.type === 'fn') return P.expr;
   if (P.type === 'set' || P.type === 'tuple') return P.ans.length ? P.ans.map(f).join(';') : 'none';
   if (P.type === 'ineq') return { op: P.ans.op, v: f(P.ans.v) };
   return P.ans;
@@ -43,6 +44,9 @@ for (const id of MS.order) {
         if (!Array.isArray(P.ans) || P.ans.some(x => typeof x !== 'number' || Number.isNaN(x))) fail(`${where}: bad list answer`);
       } else if (P.type === 'ineq') {
         if (!['<', '<=', '>', '>='].includes(P.ans.op) || !isFinite(P.ans.v)) fail(`${where}: bad ineq answer`);
+      } else if (P.type === 'fn') {
+        if (typeof P.ans !== 'function' || !P.expr) fail(`${where}: fn needs ans() and expr`);
+        if (MS.checkAnswer(P, P.expr + '+1').ok) fail(`${where}: wrong formula accepted`);
       } else fail(`${where}: unknown type ${P.type}`);
       const r = MS.checkAnswer(P, asText(P));
       if (!r.ok) fail(`${where}: own answer rejected (${JSON.stringify(asText(P))})`);
@@ -80,6 +84,7 @@ for (const id of Object.keys(MS.exercises)) {
       if (P.type === 'num' && !(typeof P.ans === 'number' && isFinite(P.ans))) fail(`${where}: bad num ${P.ans}`);
       if ((P.type === 'set' || P.type === 'tuple') && P.ans.some(x => !isFinite(x))) fail(`${where}: bad list`);
       if (!MS.checkAnswer(P, asText(P)).ok) fail(`${where}: own answer rejected ${JSON.stringify(asText(P))}`);
+      if (P.type === 'fn' && MS.checkAnswer(P, P.expr + '+1').ok) fail(`${where}: wrong formula accepted`);
     }
     if (!asks) fail(`${where}: nothing to answer`);
   }

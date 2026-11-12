@@ -46,6 +46,7 @@
       s += '<path class="pc pc' + (i + 1) + '" d="' + d + '"/>';
     });
     s += '</g>';
+    if (o.fns.length < 2) return '<div class="plot-wrap">' + s + '</svg></div>';
     var lx = W - pad - 34, ly = pad + 4;
     s += '<rect class="plg" x="' + (lx - 6) + '" y="' + (ly - 4) + '" width="38" height="' + (o.fns.length * 15 + 6) + '" rx="3"/>';
     o.fns.forEach(function (fn, i) { s += '<line class="pc pc' + (i + 1) + '" x1="' + lx + '" y1="' + (ly + 6 + i * 15) + '" x2="' + (lx + 14) + '" y2="' + (ly + 6 + i * 15) + '"/><text class="pt" x="' + (lx + 18) + '" y="' + (ly + 10 + i * 15) + '">' + fn.name + '</text>'; });
@@ -67,9 +68,10 @@
       return '<div class="ans-row"><span class="ans-prompt">\\(' + (a.v || 'x') + '\\)</span><select class="ans-op" aria-label="Inequality sign"><option value="">sign</option><option value="<">&lt;</option><option value="<=">≤</option><option value=">">&gt;</option><option value=">=">≥</option></select>' +
         '<input class="ans-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="boundary" aria-label="Boundary value"></div>';
     }
-    var ph = a.type === 'set' ? 'values, comma separated' : a.type === 'tuple' ? 'e.g. 3, -5' : 'number or expression';
+    var ph = a.type === 'set' ? 'values, comma separated' : a.type === 'tuple' ? 'e.g. 3, -5' : a.type === 'fn' ? 'formula, e.g. 3x^2 + 1/x' : 'number or expression';
     return '<label class="ans-row">' + (a.prompt ? '<span class="ans-prompt">\\(' + a.prompt + '\\)</span>' : '') +
-      '<input class="ans-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + ph + '">' + (a.unit ? '<span class="ans-unit">' + a.unit + '</span>' : '') + '</label>';
+      '<input class="ans-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + ph + '">' + (a.unit ? '<span class="ans-unit">' + a.unit + '</span>' : '') + '</label>' +
+      (a.type === 'fn' ? '<p class="ans-help">' + MS.FN_HELP(a) + '</p>' : '');
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function wireChoices(el, a) {
@@ -275,6 +277,7 @@
     TUP: function (ans, prompt) { return { type: 'tuple', ans: ans, prompt: prompt || '' }; },
     INEQ: function (op, v, varName) { return { type: 'ineq', ans: { op: op, v: v }, v: varName || 'x' }; },
     MC: function (choices, ans, keep) { return { type: 'mc', choices: choices, ans: ans || 0, keepOrder: !!keep }; },
+    FN: function (f, show, prompt, vars, dom) { return { type: 'fn', ans: f, show: show, prompt: prompt || '', vars: vars || ['x'], dom: dom }; },
     YN: function (yes) { return { type: 'mc', choices: ['Yes', 'No'], ans: yes ? 0 : 1, keepOrder: true }; }
   };
 })();
