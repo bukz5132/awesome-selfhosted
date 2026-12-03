@@ -165,6 +165,25 @@
     MS.setView(html);
   }
 
+  /* ----- tutor context ----- */
+  function askText(a) { return a ? MS.answerText(a) : ''; }
+  function partText(p) {
+    return (p.label ? p.label + ': ' : '') + p.q + '\nGuided steps (with answers):\n' + p.steps.map(function (st, i) { return (i + 1) + '. ' + st.say + (st.ask ? ' → answer: ' + askText(st.ask) : '') + (st.show ? ' (' + st.show + ')' : ''); }).join('\n');
+  }
+  function exText(e, inst, mode) {
+    return 'Exercise ' + e.num + ' "' + e.title + '" from the sheet "' + e.sheet.title + '"' + (mode ? ' (' + mode + ')' : '') + '.\nMethod:\n' + e.method.map(function (m, i) { return (i + 1) + '. ' + m; }).join('\n') +
+      (inst ? '\nExercise text: ' + (inst.context || '') + '\nParts:\n' + inst.parts.map(partText).join('\n\n') : '');
+  }
+  function setExCtx(e, tab, inst) {
+    if (MS.setCtx) MS.setCtx({ key: 'ex-' + e.id + '-' + tab + (inst && tab === 'turn' ? '-' + Math.random() : ''), label: 'Ex ' + e.num + ' ' + MS.plain(e.title), text: exText(e, inst, tab === 'turn' ? 'the student is now doing a version with new numbers on their own' : tab === 'how' ? 'reading the method' : 'solving it together step by step') });
+  }
+  function addAsk(sec, e, p) {
+    var h = sec.querySelector('h3'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'ask-btn'; b.textContent = 'Ask Claude about this';
+    b.addEventListener('click', function () { if (MS.askAbout) MS.askAbout({ key: (p.label || 'part') + Math.random(), label: 'Ex ' + e.num + ' ' + (p.label || ''), text: partText(p) }); });
+    h.appendChild(b);
+  }
+
   function viewExercise(id, tab) {
     var e = MS.exercises[id], s = e.sheet, idx = s.exercises.indexOf(e);
     var prev = s.exercises[idx - 1], nxt = s.exercises[idx + 1];
@@ -175,6 +194,7 @@
       }).join('') + '</nav><div class="tab-body" id="ex-body"></div>' +
       '<nav class="les-pager">' + (prev ? '<a href="#ex-' + prev.id + '-how">← Ex ' + esc(prev.num) + '</a>' : '<span></span>') + (nxt ? '<a href="#ex-' + nxt.id + '-how">Ex ' + esc(nxt.num) + ' →</a>' : '<a href="#sheet-' + s.id + '">Back to the sheet</a>') + '</nav></div>';
     var app = MS.setView(html), body = app.querySelector('#ex-body');
+    setExCtx(e, tab, tab === 'together' ? e.gen(MS.makeRng(1), true) : null);
 
     if (tab === 'how') {
       var les = e.lesson && MS.lessons[e.lesson];
@@ -192,6 +212,7 @@
       inst.parts.forEach(function (p) {
         var sec = document.createElement('section'); sec.className = 'gpart';
         sec.innerHTML = '<h3>' + (p.label ? '<span class="glabel">' + p.label + '</span> ' : '') + '</h3><div class="gq">' + p.q + '</div>';
+        addAsk(sec, e, p);
         body.appendChild(sec);
         mountGuided(sec, p, function () {
           sec.classList.add('complete');
@@ -212,6 +233,7 @@
     body.innerHTML = '';
     if (e.vary) {
       var inst = e.gen(MS.makeRng(MS.newSeed()), false);
+      setExCtx(e, 'turn', inst);
       var head = document.createElement('div');
       head.innerHTML = '<p class="muted intro">The same kind of exercise with new numbers. Answer each part; if you get stuck, open the guided steps for that part.</p><div class="ex-context">' + (inst.context || '') + '</div>';
       body.appendChild(head);
@@ -222,6 +244,7 @@
         var sec = document.createElement('section'); sec.className = 'gpart';
         sec.innerHTML = '<h3>' + (p.label ? '<span class="glabel">' + p.label + '</span>' : '') + '</h3><div class="gq">' + p.q + '</div><div class="gask">' + inputHtml(fin.ask) + '</div>' +
           '<div class="gbtns"><button type="button" class="btn primary sm" data-a="check">Check</button><button type="button" class="btn ghost sm" data-a="guide">Show guided steps</button></div><div class="gfb" hidden></div><div class="gguide"></div>';
+        addAsk(sec, e, p);
         body.appendChild(sec);
         var read = readerFor(sec.querySelector('.gask'), fin.ask), tries = 0, counted = false;
         var inp = sec.querySelector('.ans-input');
@@ -277,7 +300,7 @@
     TUP: function (ans, prompt) { return { type: 'tuple', ans: ans, prompt: prompt || '' }; },
     INEQ: function (op, v, varName) { return { type: 'ineq', ans: { op: op, v: v }, v: varName || 'x' }; },
     MC: function (choices, ans, keep) { return { type: 'mc', choices: choices, ans: ans || 0, keepOrder: !!keep }; },
-    FN: function (f, show, prompt, vars, dom) { return { type: 'fn', ans: f, show: show, prompt: prompt || '', vars: vars || ['x'], dom: dom }; },
+    FN: function (f, show, prompt, vars, dom, expr) { return { type: 'fn', ans: f, show: show, prompt: prompt || '', vars: vars || ['x'], dom: dom, expr: expr }; },
     YN: function (yes) { return { type: 'mc', choices: ['Yes', 'No'], ans: yes ? 0 : 1, keepOrder: true }; }
   };
 })();

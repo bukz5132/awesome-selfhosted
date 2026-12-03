@@ -5,11 +5,12 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = { window: {}, console, Math, Object, String, Number, Array, JSON, isNaN, isFinite, Date };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['app.js', 'content/topic1.js', 'content/topic2.js', 'content/topic3.js', 'exercises.js', 'content/exercises-topic1.js', 'content/exercises-topic2.js', 'content/exercises-topic3.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+for (const f of ['app.js', 'content/topic1.js', 'content/topic2.js', 'content/topic3.js', 'content/topic4.js', 'exercises.js', 'content/exercises-topic1.js', 'content/exercises-topic2.js', 'content/exercises-topic3.js', 'content/exercises-topic4.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const MS = ctx.MS;
 const H = MS.h;
 let fails = 0, total = 0;
-function fail(msg) { fails++; if (fails < 40) console.log('FAIL', msg); }
+const kinds = {};
+function fail(msg) { fails++; const k = String(msg).replace(/seed \d+/, 'seed *').slice(0, 90); kinds[k] = (kinds[k] || 0) + 1; if (fails < 20) console.log('FAIL', msg); }
 function asText(P) {
   const f = x => x === Infinity ? 'inf' : x === -Infinity ? '-inf' : String(x);
   if (P.type === 'num') return f(P.ans);
@@ -90,5 +91,6 @@ for (const id of Object.keys(MS.exercises)) {
   }
 }
 console.log(`${Object.keys(MS.exercises).length} sheet exercises, ${steps} guided steps checked`);
+if (fails) console.log('Failure kinds:', kinds);
 console.log(`${total} problems generated, ${fails} failures`);
 process.exit(fails ? 1 : 0);

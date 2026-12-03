@@ -31,9 +31,9 @@
       { n: 'Slope of a line', t: T`m=\frac{\Delta y}{\Delta x}=\frac{y_2-y_1}{x_2-x_1}`, plain: 'how much you go up for every step to the right.' },
       { n: 'Average rate of change', t: T`\frac{\Delta y}{\Delta x}=\frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}`, plain: 'the slope of the secant line: the average change per unit over a stretch.' },
       { n: 'Derivative (definition)', t: T`f'(x_0)=\lim_{\Delta x\to0}\frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}`, plain: 'make the stretch tiny: the average becomes the change right at that point.' },
-      { n: 'Notations', t: T`f'(x_0)=\frac{df}{dx}(x_0)=\frac{dy}{dx}\Big|_{x=x_0}=y'(x_0)`, plain: 'all mean the same: the slope at x₀.' },
+      { n: 'Notations', t: T`\begin{aligned}f'(x_0)&=\frac{df}{dx}(x_0)\\ &=\frac{dy}{dx}\Big|_{x=x_0}=y'(x_0)\end{aligned}`, plain: 'all mean the same: the slope at x₀.' },
       { n: 'Tangent line at x₀', t: T`y-f(x_0)=f'(x_0)\,(x-x_0)`, plain: 'a straight line through the point, with the slope of the curve there.' },
-      { n: 'Sign of the derivative', t: T`f'>0:\ \text{rising},\quad f'<0:\ \text{falling},\quad f'=0:\ \text{flat}` }
+      { n: 'Sign of the derivative', t: T`\begin{aligned}f'>0&:\ \text{rising}\\ f'<0&:\ \text{falling}\\ f'=0&:\ \text{flat}\end{aligned}` }
     ],
     learn: [
       { h: 'Slope of a curve', widget: 'slope',
@@ -132,7 +132,7 @@
       { n: 'Constant multiple & sum', t: T`(cf)'=c\,f',\qquad (f\pm g)'=f'\pm g'`, plain: 'numbers in front stay; do each term separately.' },
       { n: 'Product rule', t: T`(f\cdot g)'=f'\cdot g+f\cdot g'`, plain: '(derivative of the first × second) + (first × derivative of the second).' },
       { n: 'Quotient rule', t: T`\left(\frac fg\right)'=\frac{f'\cdot g-f\cdot g'}{g^2}`, plain: '(low · d-high − high · d-low) over low squared.' },
-      { n: 'Chain rule', t: T`\big(g(f(x))\big)'=g'\big(f(x)\big)\cdot f'(x),\qquad \frac{dy}{dx}=\frac{dy}{du}\cdot\frac{du}{dx}`, plain: 'derivative of the outside (keep the inside as it is) × derivative of the inside.' }
+      { n: 'Chain rule', t: T`\begin{gathered}\big(g(f(x))\big)'=g'\big(f(x)\big)\cdot f'(x)\\ \frac{dy}{dx}=\frac{dy}{du}\cdot\frac{du}{dx}\end{gathered}`, plain: 'derivative of the outside (keep the inside as it is) × derivative of the inside.' }
     ],
     learn: [
       { h: 'The basic recipes',
@@ -346,7 +346,7 @@
       { n: 'Price elasticity of demand', t: T`\eta=\frac{p}{q}\cdot\frac{dq}{dp}`, plain: '% change in demand when the price goes up 1%.' },
       { n: 'Approximation', t: T`\frac{\Delta q}{q}\cdot100\%\approx\eta\cdot\frac{\Delta p}{p}\cdot100\%` },
       { n: 'Arc elasticity (estimate)', t: T`\eta\approx\frac{\%\ \text{change in }q}{\%\ \text{change in }p}` },
-      { n: 'Classification', t: T`|\eta|>1\ \text{elastic},\ \ |\eta|=1\ \text{unit},\ \ |\eta|<1\ \text{inelastic},\ \ \eta=0\ \text{perfectly inelastic}` },
+      { n: 'Classification', t: T`\begin{aligned}|\eta|>1&:\ \text{elastic}\\ |\eta|=1&:\ \text{unit elasticity}\\ |\eta|<1&:\ \text{inelastic}\\ \eta=0&:\ \text{perfectly inelastic}\end{aligned}` },
       { n: 'Revenue', t: T`\frac{dr}{dp}=q\,(1+\eta)`, plain: 'inelastic: raising the price raises revenue; elastic: it lowers revenue.' }
     ],
     learn: [

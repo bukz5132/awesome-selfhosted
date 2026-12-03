@@ -323,6 +323,37 @@ table.readout td:last-child { font-family: var(--font-mono); text-align: right; 
 .mini-plot figcaption { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
 .mini-plot .plot-wrap { max-width: none; }
 .plot-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+/* Ask Claude tutor */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tutor-fab { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20; display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 0.95rem; padding: 10px 16px 10px 10px; border-radius: 999px; border: 0; background: var(--ink); color: var(--paper); cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.tf-dot { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--mark); color: #2a2300; font-family: var(--font-display); }
+body.tutor-open .tutor-fab { display: none; }
+.tutor { position: fixed; top: 0; right: 0; bottom: 0; z-index: 30; width: min(400px, 100vw); display: grid; grid-template-rows: auto 1fr auto auto auto; background: var(--card); border-left: 1px solid var(--line); box-shadow: -8px 0 30px rgba(0,0,0,.12); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: env(safe-area-inset-right, 0px); }
+@media (min-width: 1100px) { body.tutor-open main, body.tutor-open .topbar .wrap { margin-right: 400px; } body.tutor-open .wrap { max-width: min(860px, calc(100vw - 440px)); } }
+.tutor-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.tutor-head > div:first-child { display: grid; min-width: 0; }
+.tutor-ctx { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tutor-head-btns { display: flex; gap: 2px; }
+.tutor-list { overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.tutor-empty { color: var(--muted); font-size: 0.9rem; }
+.tb { max-width: 92%; padding: 9px 12px; border-radius: 12px; font-size: 0.93rem; line-height: 1.5; overflow-x: auto; overflow-y: hidden; }
+.tb p { margin: 0 0 6px; } .tb p:last-child { margin: 0; }
+.tb ul, .tb ol { margin: 4px 0; padding-left: 1.2em; }
+.tb-user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); white-space: pre-wrap; }
+.tb-ai { align-self: flex-start; background: var(--paper); border: 1px solid var(--line); }
+.tb.thinking { color: var(--muted); font-style: italic; }
+.tutor-sugg { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 8px; }
+.tutor-sugg:empty { display: none; }
+.tutor-sugg .skill { font-size: 0.8rem; }
+.tutor-form { display: grid; gap: 6px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.tutor-form textarea { font: inherit; font-size: 0.95rem; resize: none; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.tutor-form textarea:focus { outline: none; border-color: var(--accent); }
+.tutor-btns { display: flex; gap: 6px; justify-content: flex-end; }
+.tutor-note { font-size: 0.72rem; color: var(--muted); padding: 0 14px 10px; margin: 0; }
+.gpart h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ask-btn { display: none; font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+body.tutor-ready .ask-btn { display: inline-block; }
+.sk-say { font-size: 0.9rem; }
 mjx-container { max-width: 100%; }
 mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -347,11 +378,14 @@ window.MathJax = {
 <script src="content/topic1.js"></script>
 <script src="content/topic2.js"></script>
 <script src="content/topic3.js"></script>
+<script src="content/topic4.js"></script>
 <script src="widgets.js"></script>
 <script src="exercises.js"></script>
 <script src="content/exercises-topic1.js"></script>
 <script src="content/exercises-topic2.js"></script>
 <script src="content/exercises-topic3.js"></script>
+<script src="content/exercises-topic4.js"></script>
+<script src="tutor.js"></script>
 <script>MS.start();</script>
 </body>
 </html>

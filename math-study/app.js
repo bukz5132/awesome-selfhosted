@@ -430,6 +430,7 @@
       '<div class="solution" hidden><h4>Worked solution</h4><ol>' + P.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol><p class="sol-ans"><strong>Answer:</strong> ' + answerText(P) + '</p></div>' +
       '</div>';
     clearMath(host);
+    if (MS.setProblemCtx) MS.setProblemCtx({ key: item.seed, q: P.q, sol: P.sol.join('\n'), answer: answerText(P) });
     typeset(host);
 
     var q = function (sel) { return host.querySelector(sel); };
@@ -514,6 +515,7 @@
         else if (P.type === 'ineq') resp = { op: opSel.value, v: input.value };
         else resp = selected;
         var r = checkAnswer(P, resp);
+        if (MS.ctxProblem && MS.ctxProblem.key === item.seed) MS.ctxProblem.typed = typeof resp === 'string' ? resp : JSON.stringify(resp);
         fb.hidden = false;
         if (r.invalid) {
           fb.className = 'feedback info';
@@ -558,7 +560,9 @@
     return MS.order[0];
   }
 
+  function ctx(c) { if (MS.setCtx) MS.setCtx(c); }
   function viewHome() {
+    ctx({ key: 'home', label: 'Home', text: 'The student is on the home page of the study app, which lists all topics and lessons: ' + MS.topics.map(function (t) { return t.code + ' ' + t.title + ' (' + t.lessons.map(function (l) { return l.code + ' ' + l.title; }).join(', ') + ')'; }).join('; ') });
     var tot = S.solved, acc = tot ? Math.round((S.right / tot) * 100) : 0, st = streak();
     var nl = nextLesson(), nls = MS.lessons[nl];
     var nlSeen = (S.les[nl] && S.les[nl].seen) || {};
@@ -612,8 +616,15 @@
       (next ? '<a href="#' + next.id + '-learn">' + next.code + ' ' + esc(next.title) + ' →</a>' : '<span></span>') + '</nav>';
   }
 
+  function lessonText(l, tab) {
+    var t = 'Lesson ' + l.code + ' ' + l.title + ' (' + l.topic.code + ' ' + l.topic.title + '). Tab: ' + tab + '.\nKey formulas:\n' + l.formulas.map(function (f) { return '- ' + f.n + ': ' + f.t + (f.plain ? ' (in words: ' + f.plain + ')' : ''); }).join('\n');
+    if (tab === 'examples') t += '\nWorked examples on screen:\n' + l.examples.map(function (e, i) { return 'Example ' + (i + 1) + ': ' + e.t + '. ' + e.p + '\nSteps: ' + e.s.join(' | '); }).join('\n');
+    else t += '\nExplanations:\n' + l.learn.map(function (s) { return s.h + ': ' + (s.simple || s.body); }).join('\n');
+    return t;
+  }
   function viewLesson(id, tab) {
     var l = MS.lessons[id];
+    ctx({ key: 'les-' + id + '-' + tab, label: l.code + ' ' + l.title, text: lessonText(l, tab) });
     markSeen(id, tab);
     var m = mastery(id), seen = LS(id).seen;
     var html = '<div class="wrap lesson">' +
@@ -716,6 +727,7 @@
   }
 
   function viewFormulas() {
+    ctx({ key: 'formulas', label: 'Formula sheet', text: 'The formula sheet with every formula of the course: ' + MS.order.map(function (id) { var l = MS.lessons[id]; return l.code + ' ' + l.title + ': ' + l.formulas.map(function (f) { return f.n + ' ' + f.t; }).join('; '); }).join('\n') });
     var html = '<div class="wrap formulas"><p class="crumb"><a href="#home">Home</a></p><header class="les-head"><h1>Formula sheet</h1>' +
       '<label class="toggle" for="selftest"><input type="checkbox" id="selftest"> Self-test: hide formulas, tap to reveal</label></header>';
     MS.topics.forEach(function (t) {
@@ -761,6 +773,7 @@
   }
 
   function viewReview() {
+    ctx({ key: 'review', label: 'Smart review', text: 'Smart review: ten mixed questions from all lessons.' });
     var queue = buildReviewQueue(10), i = 0, results = [];
     var html = '<div class="wrap review"><p class="crumb"><a href="#home">Home</a></p><header class="les-head"><h1>Smart review</h1>' +
       '<p class="muted">Ten mixed questions. Your saved mistakes come first, then the skills you are weakest at or have not seen for a while.</p></header>' +

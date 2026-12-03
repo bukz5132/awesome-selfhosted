@@ -15,6 +15,7 @@ There is also a **formula sheet** with a self-test mode and a daily **Smart revi
 | 1. Exponential and logarithmic functions | 1.1 Exponential functions · 1.2 Logarithmic functions · 1.3 Equations and inequalities · 1.4 Growth models |
 | 2. Functions: basic concepts and applications | 2.1 Definitions · 2.2 Types of functions · 2.3 Implicit and explicit equations · 2.4 Inverse functions · 2.5 Symmetry · 2.6 Sign charts and continuity · 2.7 Limits and asymptotes |
 | 3. Derivatives | 3.1 Introducing the derivative · 3.2 Computing derivatives · 3.3 Interpreting rate of change · 3.4 Elasticity · 3.5 Implicit differentiation |
+| 4. Applications of derivatives | 4.1 Curve sketching · 4.2 Optimisation · 4.3 Approximation and logarithms (Taylor polynomials, log-returns, log models) |
 
 Theory sections can have two versions: `body` (the course wording) and `simple` (plain words). When `simple` is present the page shows an "In plain words / Course version" switch. Formula cards can carry a `plain` one-liner. Interactive pictures for Topic 3 live in `widgets.js`.
 
@@ -29,6 +30,10 @@ Every exercise from the course sheets (Questions Topic 1, Review problems Topic 
 3. **Your turn**: the same exercise with new numbers (answer each part, with guided steps on request), plus matching practice problems from the lessons.
 
 Sheets live in `content/exercises-topic*.js` and are registered with `MS.addSheet(...)`; the engine is `exercises.js`. An exercise's `gen(R, orig)` must return the sheet's own numbers when `orig` is true.
+
+## Ask Claude (tutor panel)
+
+`tutor.js` adds an "Ask Claude" side panel. It sends the student's question together with what is on screen (the lesson, the current practice problem with its worked solution, or the exercise part, including the student's last typed answer) to Claude through the claude.ai artifact `sample` capability, on the viewer's own Claude account. The page must be published with `capabilities: {sample: {}}`. Where that capability is not available (for example when the site is opened as plain files), the button stays hidden and nothing else changes.
 
 ## Run it
 
