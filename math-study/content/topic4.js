@@ -189,11 +189,15 @@ ${H.chart(['0', '1', '2'], ['+', '0', '-', '-', '-', '0', '+'], "f'")}${H.chart(
   /* ===================== 4.3 Approximation ===================== */
   var approx = {
     id: 'approximation', code: '4.3', title: 'Approximation and logarithms',
-    summary: 'Taylor polynomials, log-returns, lin-log / log-lin / log-log models, power laws.',
+    summary: 'Maclaurin and Taylor polynomials, interest/growth/inflation approximations, log-returns, log models, power laws.',
     formulas: [
+      { n: 'Maclaurin polynomials (near 0)', t: T`\begin{aligned}f_1(x)&=f(0)+f'(0)\,x\\ f_2(x)&=f(0)+f'(0)\,x+\tfrac12f''(0)\,x^2\end{aligned}`, plain: 'the best degree-1 / degree-2 copy of f close to 0.' },
       { n: 'Taylor polynomial, degree 1', t: T`f_1(x)=f(a)+f'(a)(x-a)`, plain: 'the tangent line: copies the height and the slope at a.' },
       { n: 'Taylor polynomial, degree 2', t: T`\begin{aligned}f_2(x)=f(a)&+f'(a)(x-a)\\ &+\frac{f''(a)}{2}(x-a)^2\end{aligned}`, plain: 'also copies how the curve bends at a.' },
-      { n: 'Degree n', t: T`f_n(x)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k`, note: T`Around \(a=0\) it is called a <strong>Maclaurin</strong> polynomial.` },
+      { n: 'Why these coefficients', t: T`\begin{aligned}f_2(a)&=f(a)\\ f_2'(a)&=f'(a)\\ f_2''(a)&=f''(a)\end{aligned}`, plain: 'same value, same slope, same concavity at a.' },
+      { n: 'Compound ≈ simple interest', t: T`(1+r)^k\approx1+kr\quad(r\ \text{small})` },
+      { n: 'Growth rate of b·e^(kt)', t: T`g=e^k\approx1+k\quad(k\ \text{small})`, plain: 'y = b·e^(kt) grows by about k·100% per period.' },
+      { n: 'Interest and inflation', t: T`\begin{gathered}1+R=(1+r)(1+i)\\ R\approx r+i\quad\text{(all small)}\end{gathered}`, note: T`\(R\) nominal interest rate, \(r\) real interest rate, \(i\) inflation rate. Uses \(\ln(1+x)\approx x\).` },
       { n: 'Log-return ≈ relative change', t: T`\ln x-\ln x_0\approx\frac{x-x_0}{x_0}`, plain: 'ln turns (small) relative changes into absolute changes.' },
       { n: 'Linear-log model', t: T`y=a+b\ln x`, plain: 'x up m·100% ⇒ y up about b·m units.' },
       { n: 'Log-linear model', t: T`\ln y=a+bx`, plain: 'x up m units ⇒ y up about b·m·100%.' },
@@ -201,14 +205,28 @@ ${H.chart(['0', '1', '2'], ['+', '0', '-', '-', '-', '0', '+'], "f'")}${H.chart(
       { n: 'Elasticity as a slope', t: T`\frac{d\log y}{d\log x}=\frac xy\cdot\frac{dy}{dx}`, plain: 'on a graph with log scales on both axes, the slope is the elasticity.' }
     ],
     learn: [
-      { h: 'Taylor polynomials: copying a function near a point', widget: 'taylor',
-        simple: T`<p>Some functions are hard to compute by hand (\(\sqrt[3]{1001}\), \(\ln1.05\)). Idea: near a point \(a\) where you know everything, replace the function by a simple polynomial that <strong>looks the same there</strong>.</p>
-<ul><li><strong>Degree 1</strong>: same height and same slope at \(a\). That is the tangent line: \(f(a)+f'(a)(x-a)\). (You used this in 3.3!)</li><li><strong>Degree 2</strong>: also the same bending: add \(\frac{f''(a)}{2}(x-a)^2\).</li></ul>
-<p>Example: \(\sqrt[3]{1001}\). Around \(a=1000\): \(f(1000)=10\), \(f'(1000)=\frac1{300}\), so \(\sqrt[3]{1001}\approx10+\frac1{300}=10.00333\). The real value is 10.003332. Very close!</p>
-<p>The closer \(x\) is to \(a\), the better; a higher degree stays good for longer. Try it in the picture.</p>`,
-        body: T`<p>The Taylor polynomial of degree \(n\) of \(f\) at \(a\) is the polynomial \(f_n\) with \(f_n^{(k)}(a)=f^{(k)}(a)\) for \(k=0,\dots,n\): \(f_n(x)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k\). At \(a=0\): Maclaurin polynomial.</p>
-<p>Degree 1 is the tangent line (local linear approximation). Degree 2: \(f_2(x)=f(a)+f'(a)(x-a)+\frac{f''(a)}2(x-a)^2\). Example: \(e^x\approx1+x+\frac{x^2}{2}\) near 0; \(\ln x\approx(x-1)-\frac{(x-1)^2}2\) near 1.</p>
-<p>Example: \(f(1)=2.5\), \(f'(1)=0.5\), \(f''(1)=-0.25\): \(f(1.8)\approx2.5+0.5\cdot0.8-\frac{0.25}{2}\cdot0.64=2.82\).</p>` },
+      { h: 'Maclaurin and Taylor polynomials: copying a function near a point', widget: 'taylor',
+        simple: T`<p>Some values are hard to compute by hand (\(\sqrt{4.1}\), \(e^{0.1}\), \(\ln1.05\)). Idea: near a point where you know everything, replace the function by a <strong>simple polynomial that looks the same there</strong>.</p>
+<ul><li><strong>Degree 1</strong> = the tangent line: same <strong>height</strong> and same <strong>slope</strong>. Near 0: \[f_1(x)=f(0)+f'(0)\,x\] For \(e^x\): \(1+x\).</li>
+<li><strong>Degree 2</strong> = a “tangent parabola”: also the same <strong>bending</strong> (concavity). Near 0: \[f_2(x)=f(0)+f'(0)\,x+\tfrac12f''(0)\,x^2\] For \(e^x\): \(1+x+\frac{x^2}2\).</li></ul>
+<p>Near 0 we call them <strong>Maclaurin</strong> polynomials; near any other point \(a\) they are <strong>Taylor</strong> polynomials, and every \(x\) becomes \((x-a)\): \[\begin{aligned}f_2(x)=f(a)&+f'(a)(x-a)\\&+\tfrac12f''(a)(x-a)^2\end{aligned}\]</p>
+<p><strong>Where does the ½ come from?</strong> If \(f_2=ax^2+bx+c\), then \(f_2''=2a\). To copy the bending we need \(2a=f''(0)\), so \(a=\frac12f''(0)\).</p>
+<p>Example: \(\sqrt{4.1}\) with \(a=4\). \(f(4)=2\), \(f'(4)=\frac14\), \(f''(4)=-\frac1{32}\).<br>Degree 1: \(2+\frac14\cdot0.1=2.025\).<br>Degree 2: \(2.025-\frac1{64}\cdot0.01=2.02484375\). The real value is 2.02484567. Very close!</p>
+<p>The closer \(x\) is to \(a\), the better; degree 2 stays good for longer. Try it in the picture.</p>`,
+        body: T`<p>The tangent line at \((a,f(a))\) gives a first degree polynomial \(f_1\) that approximates \(f\) near \(a\): a <strong>local linear approximation</strong>. For \(f(x)=e^x\) near 0: \(f_1(x)=1+x\). Better approximations near 0 use a parabola \(f_2\), then \(f_3\), \(f_4\), …: the <strong>Maclaurin polynomials</strong> of \(f\).</p>
+<p><strong>Degree 1</strong>: \[f_1(x)=f(0)+f'(0)\,x,\] the best approximation near 0 by a polynomial of degree 1 (or lower).</p>
+<p><strong>Degree 2</strong>: write \(f_2(x)=ax^2+bx+c\) and require \(f_2(0)=f(0)\) (same value), \(f_2'(0)=f'(0)\) (same slope), \(f_2''(0)=f''(0)\) (same concavity). Then \(c=f(0)\); \(f_2'(x)=2ax+b\Rightarrow b=f'(0)\); \(f_2''(x)=2a\Rightarrow a=\frac12f''(0)\). So \[f_2(x)=f(0)+f'(0)x+\tfrac12f''(0)x^2.\]</p>
+<p><strong>Taylor polynomials at \(a\)</strong> (centre the terms at \(a\): \(f_2=b(x-a)^2+c(x-a)+d\)): \[\begin{aligned}f_1(x)&=f(a)+f'(a)(x-a)\\ f_2(x)&=f(a)+f'(a)(x-a)+\tfrac12f''(a)(x-a)^2\end{aligned}\] the best approximations near \(a\) of degree 1 and 2.</p>
+<p>Example \(f(x)=\sqrt x\), \(f'(x)=\frac1{2\sqrt x}\), \(f''(x)=\frac{-1}{4\sqrt{x^3}}\), at 4: \[f_1(x)=2+\tfrac14(x-4),\quad\sqrt{4.1}\approx2.025\] \[f_2(x)=2+\tfrac14(x-4)-\tfrac1{64}(x-4)^2,\quad\sqrt{4.1}\approx2.02484375\] exact \(2.02484567\ldots\)</p>` },
+      { h: 'Three quick approximations in economics',
+        simple: T`<p>The degree-1 Maclaurin polynomial turns three awkward formulas into simple sums. They only work when the rates are <strong>small</strong>.</p>
+<ol><li><strong>Compound ≈ simple interest.</strong> \((1+r)^k\approx1+kr\). 0.1% per month for 12 months: exactly \(1.001^{12}=1.012066\), approximately \(1+12\cdot0.001=1.012\).</li>
+<li><strong>Growth rate of \(b\cdot e^{kt}\).</strong> The growth factor is \(e^k\approx1+k\), so the growth percentage is about \(k\cdot100\%\). \(1000\,e^{-0.01t}\): about \(-1\%\) per period (exactly \(-0.995\%\)).</li>
+<li><strong>Interest and inflation.</strong> Nominal rate ≈ real rate + inflation: \(R\approx r+i\). Bank pays 3%, inflation 2%: your real interest is about \(3\%-2\%=1\%\) (exactly 0.98%).</li></ol>
+<p>Each time the trick is the same: replace a curve by its tangent line at 0.</p>`,
+        body: T`<p><strong>1. Compound vs simple interest.</strong> After \(k\) periods at rate \(r\): \(f(r)=(1+r)^k\). \(f(0)=1\), \(f'(r)=k(1+r)^{k-1}\), \(f'(0)=k\), so \(f_1(r)=1+kr\): for small \(r\), \((1+r)^k\approx1+kr\). Example: \(1.001^{12}=1.012066\ldots\approx1.012\).</p>
+<p><strong>2. Growth rate.</strong> \(y=b\cdot g^t=b\cdot e^{kt}\) with \(g=e^k\). Maclaurin of \(e^k\): \(1+k\), so for small \(k\) the growth percentage is about \(k\cdot100\%\). Example \(y=1000e^{-0.01t}\): exact \(g=e^{-0.01}=0.99005\), \(p=-0.995\%\); approximation \(-1\%\).</p>
+<p><strong>3. Interest and inflation.</strong> \(1+R=(1+r)(1+i)\Rightarrow\ln(1+R)=\ln(1+r)+\ln(1+i)\). Maclaurin of \(\ln(1+x)\): \(f(0)=0\), \(f'(0)=1\), so \(\ln(1+x)\approx x\) and \(R\approx r+i\) when all are small. Example \(R=3\%\), \(i=2\%\): exact \(1+r=\frac{1.03}{1.02}\Rightarrow r=0.98\%\); approximation \(r\approx R-i=1\%\).</p>` },
       { h: 'Log-returns: why ln is everywhere in finance',
         simple: T`<p>The degree-1 Taylor polynomial of \(\ln x\) at \(x_0\) gives a very useful fact:</p>
 <p style="text-align:center">\(\ln x-\ln x_0\approx\dfrac{x-x_0}{x_0}\)</p>
@@ -238,6 +256,12 @@ ${H.chart(['0', '1', '2'], ['+', '0', '-', '-', '-', '0', '+'], "f'")}${H.chart(
     ],
     examples: [
       { t: 'Maclaurin polynomial', p: T`Find the degree-2 Maclaurin polynomial of \(e^x\).`, s: [T`\(f=f'=f''=e^x\), all equal to 1 at 0.`, T`\(f_2(x)=1+x+\frac{x^2}{2}\).`, T`Check: \(f_2(0)=1\), \(f_2'(0)=1\), \(f_2''(0)=1\) ✓`] },
+      { t: 'Square root of 4.1', p: T`Use the first and second degree Taylor polynomials of \(\sqrt x\) at 4 to approximate \(\sqrt{4.1}\).`, s: [
+        T`<em>Power rule</em>: \(f'(x)=\frac{1}{2\sqrt x}\), \(f''(x)=-\frac{1}{4\sqrt{x^3}}\). At 4: \(f(4)=2\), \(f'(4)=\frac14\), \(f''(4)=-\frac1{32}\).`,
+        T`Degree 1: \(f_1(x)=2+\frac14(x-4)\Rightarrow f_1(4.1)=2.025\).`, T`Degree 2: \(f_2(x)=2+\frac14(x-4)-\frac1{64}(x-4)^2\Rightarrow f_2(4.1)=2.02484375\).`, T`Exact: \(2.02484567\ldots\) Degree 2 is much closer.`] },
+      { t: 'Real interest rate', p: 'The nominal interest rate is 3%, inflation is 2%. What is the real interest rate?', s: [
+        T`Exact: \(1.03=(1+r)\cdot1.02\Rightarrow1+r=\frac{1.03}{1.02}=1.0098\), so \(r=0.98\%\).`, T`Approximation (\(\ln(1+x)\approx x\)): \(R\approx r+i\Rightarrow r\approx3\%-2\%=1\%\).`] },
+      { t: 'Compound vs simple interest', p: T`0.1% interest per month, compounded over 12 months.`, s: [T`Maclaurin of \(f(r)=(1+r)^{12}\): \(f(0)=1\), \(f'(0)=12\), so \((1+r)^{12}\approx1+12r\).`, T`Exact \(1.001^{12}=1.012066\); approximation \(1.012\).`] },
       { t: 'A cube root by hand', p: T`Approximate \(\sqrt[3]{1001}\) with Taylor polynomials at 1000.`, s: [
         T`\(f=x^{1/3}\): \(f(1000)=10\). <em>Power rule</em>: \(f'=\frac13x^{-2/3}\Rightarrow f'(1000)=\frac1{300}\).`, T`Degree 1: \(10+\frac{1}{300}\approx10.003333\).`,
         T`\(f''=-\frac29x^{-5/3}\Rightarrow f''(1000)=-\frac{2}{900\,000}\). Degree 2 adds \(\frac{f''}{2}\cdot1^2\approx-0.0000011\): \(10.0033322\) (exact 10.0033322).`] },
@@ -284,9 +308,30 @@ ${H.chart(['0', '1', '2'], ['+', '0', '-', '-', '-', '0', '+'], "f'")}${H.chart(
         var a = R.pick([2, 5, 320, 10]), b = R.pick([0.25, 1 / 3, -1.5, 0.7, -0.5]), m = R.pick([1, 2, 3]);
         return { q: T`\(y=${a}x^{${fmt(b)}}\). By about what percentage does \(y\) change if \(x\) increases by ${m}%?`, type: 'num', ans: b * m, prompt: T`\%\Delta y\approx`, unit: '%',
           sol: [T`A power law: \(\ln y=\ln${a}+${fmt(b)}\ln x\), a log-log model; the elasticity is \(${fmt(b)}\).`, T`\(${fmt(b)}\cdot${m}=${fmt(b * m)}\%\).`] };
+      } },
+      { name: 'Compound ≈ simple interest', gen: function (R) {
+        var r = R.pick([0.1, 0.2, 0.25, 0.5]), k = R.pick([6, 12, 24, 36]), exact = R.chance();
+        var v = exact ? Math.pow(1 + r / 100, k) : 1 + k * r / 100;
+        return { q: T`${r}% interest per month, compounded over ${k} months. Give the ${exact ? '<strong>exact</strong> growth factor' : 'growth factor using the approximation <strong>(1+r)<sup>k</sup> ≈ 1 + kr</strong>'}. (4 decimals)`, type: 'num', ans: v, prompt: 'g=',
+          sol: [T`Maclaurin of \(f(r)=(1+r)^{${k}}\): \(f(0)=1\), \(f'(0)=${k}\), so \((1+r)^{${k}}\approx1+${k}r\).`, T`Exact: \(${fmt(1 + r / 100, 4)}^{${k}}=${fmt(Math.pow(1 + r / 100, k), 6)}\). Approximation: \(1+${k}\cdot${fmt(r / 100, 4)}=${fmt(1 + k * r / 100, 6)}\).`] };
+      } },
+      { name: 'Growth rate of b·e^(kt)', gen: function (R) {
+        var k = R.pick([0.01, -0.01, 0.02, -0.03, 0.05, 0.004]), b = R.pick([500, 1000, 2500]), exact = R.chance();
+        var v = exact ? (Math.exp(k) - 1) * 100 : k * 100;
+        return { q: T`\(y=${b}\cdot e^{${k}t}\). Give the growth percentage per period, ${exact ? '<strong>exactly</strong> (via the growth factor)' : 'using the approximation \\(e^k\\approx1+k\\)'}. (3 decimals)`, type: 'num', ans: v, prompt: 'p=', unit: '%',
+          sol: [T`Growth factor \(g=e^{${k}}=${fmt(Math.exp(k), 6)}\), so exactly \(p=(g-1)\cdot100=${fmt((Math.exp(k) - 1) * 100, 4)}\%\).`, T`Maclaurin \(e^k\approx1+k\): \(p\approx${fmt(k * 100)}\%\).`] };
+      } },
+      { name: 'Real interest rate', gen: function (R) {
+        var Rn = R.pick([3, 4, 5, 2.5, 6]), i = R.pick([1, 2, 1.5, 3]); if (i >= Rn) i = Rn - 1;
+        var exact = R.chance(), v = exact ? ((1 + Rn / 100) / (1 + i / 100) - 1) * 100 : Rn - i;
+        return { q: T`Nominal interest rate ${Rn}%, inflation ${i}%. Give the real interest rate ${exact ? '<strong>exactly</strong>' : 'using \\(R\\approx r+i\\)'}. (3 decimals)`, type: 'num', ans: v, prompt: 'r=', unit: '%',
+          sol: [T`Exact: \(1+r=\frac{${fmt(1 + Rn / 100)}}{${fmt(1 + i / 100)}}=${fmt((1 + Rn / 100) / (1 + i / 100), 6)}\Rightarrow r=${fmt(((1 + Rn / 100) / (1 + i / 100) - 1) * 100, 4)}\%\).`, T`Approximation (\(\ln(1+x)\approx x\)): \(r\approx R-i=${fmt(Rn - i)}\%\).`] };
       } }
     ],
     course: [
+      { q: T`Use the first and second degree Taylor polynomial of \(\sqrt x\) at 4 to approximate \(\sqrt{4.1}\). Compare with the exact value.`, a: T`\(2.025\) and \(2.02484375\); exact \(2.02484567\ldots\)` },
+      { q: 'Nominal interest 3%, inflation 2%: real interest rate, exactly and approximately.', a: T`Exact \(0.98\%\); approximately \(1\%\).` },
+      { q: T`\(y=1000e^{-0.01t}\): growth percentage, exactly and approximately.`, a: T`Exact \(-0.995\%\); approximately \(-1\%\).` },
       { q: T`\(\ln y=a+b\ln x\): show by implicit differentiation that the elasticity is \(b\).`, a: T`\(\frac1y\frac{dy}{dx}=\frac bx\Rightarrow\frac xy\frac{dy}{dx}=b\).` },
       { q: T`\(y=ax^b\): show directly that \(b\) is the \(x\)-elasticity of \(y\).`, a: T`\(\frac{dy}{dx}=abx^{b-1}\), \(\eta=\frac{x}{ax^b}\cdot abx^{b-1}=b\).` }
     ]
